@@ -4042,83 +4042,82 @@ body>.category-gallery-toolbar .category-back{
 <script id="hero-liquid-reveal-controller">
 (()=>{
  const orb=document.getElementById("orb");
- if(!orb||orb.dataset.liquidReady)return;
- orb.dataset.liquidReady="1";
+ if(!orb)return;
  const canvas=orb.querySelector(".hero-liquid-canvas");
  const source=orb.querySelector(".hero-real-source");
  const ctx=canvas&&canvas.getContext("2d");
  if(!canvas||!source||!ctx)return;
- let w=0,h=0,dpr=1,raf=0;
- const marks=[];
- const brush=46;
- function fitImage(){
+ let w=0,h=0,dpr=1,raf=0,last=null;
+ const strokes=[];
+ const brush=58;
+ function imageRect(){
   const iw=source.naturalWidth,ih=source.naturalHeight;
   if(!iw||!ih)return null;
   const scale=Math.min(w/iw,h/ih);
   const dw=iw*scale,dh=ih*scale;
   return {x:(w-dw)/2,y:(h-dh)/2,w:dw,h:dh};
  }
- function resize(){
-  const r=orb.getBoundingClientRect();
-  if(!r.width||!r.height)return;
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  w=r.width;h=r.height;
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  canvas.style.width=w+"px";canvas.style.height=h+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  paint();
- }
  function paint(){
   raf=0;
   if(!source.complete||!source.naturalWidth||!w||!h)return;
-  const rect=fitImage();
-  if(!rect)return;
+  const r=imageRect(); if(!r)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   ctx.globalCompositeOperation="source-over";
   ctx.globalAlpha=1;
-  ctx.drawImage(source,rect.x,rect.y,rect.w,rect.h);
+  ctx.drawImage(source,r.x,r.y,r.w,r.h);
   ctx.globalCompositeOperation="destination-in";
-  ctx.fillStyle="#fff";
-  ctx.strokeStyle="#fff";
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
-  ctx.shadowColor="rgba(255,255,255,.9)";
-  ctx.shadowBlur=10;
-  for(let i=0;i<marks.length;i++){
-   const m=marks[i];
+  ctx.fillStyle="#fff";ctx.strokeStyle="#fff";
+  ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=5;
+  for(const stroke of strokes){
+   if(!stroke.length)continue;
    ctx.beginPath();
-   ctx.arc(m.x,m.y,brush/2,0,Math.PI*2);
+   ctx.arc(stroke[0].x,stroke[0].y,brush/2,0,Math.PI*2);
    ctx.fill();
-   if(m.px!==undefined){
-    ctx.beginPath();
-    ctx.moveTo(m.px,m.py);
-    ctx.lineTo(m.x,m.y);
-    ctx.lineWidth=brush;
-    ctx.stroke();
+   if(stroke.length>1){
+    ctx.beginPath();ctx.moveTo(stroke[0].x,stroke[0].y);
+    for(let i=1;i<stroke.length;i++)ctx.lineTo(stroke[i].x,stroke[i].y);
+    ctx.lineWidth=brush;ctx.stroke();
    }
   }
-  ctx.globalAlpha=1;
-  ctx.globalCompositeOperation="source-over";
-  ctx.shadowBlur=0;
+  ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
  }
- function schedulePaint(){
-  if(!raf)raf=requestAnimationFrame(paint);
+ function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
+ function resize(){
+  const box=orb.getBoundingClientRect();
+  if(!box.width||!box.height)return;
+  w=box.width;h=box.height;dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  canvas.style.width="100%";canvas.style.height="100%";
+  schedule();
  }
- function point(e){
-  const r=orb.getBoundingClientRect();
-  const x=e.clientX-r.left,y=e.clientY-r.top;
-  if(x<0||y<0||x>w||y>h)return;
-  const previous=marks.length?marks[marks.length-1]:null;
-  marks.push({x,y,px:previous?previous.x:undefined,py:previous?previous.y:undefined});
-  schedulePaint();
+ function addPoint(e){
+  const box=orb.getBoundingClientRect();
+  const x=e.clientX-box.left,y=e.clientY-box.top;
+  if(x<0||y<0||x>box.width||y>box.height){last=null;return}
+  if(!w||!h)resize();
+  if(!last){strokes.push([{x,y}]);}
+  else{
+   const dx=x-last.x,dy=y-last.y;
+   const distance=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(distance/(brush*.22)));
+   const stroke=strokes[strokes.length-1];
+   for(let i=1;i<=steps;i++){
+    const t=i/steps;stroke.push({x:last.x+dx*t,y:last.y+dy*t});
+   }
+  }
+  last={x,y};schedule();
  }
- source.addEventListener("load",resize,{once:true});
+ function endStroke(){last=null}
+ source.addEventListener("load",resize);
+ source.addEventListener("error",()=>console.error("Reveal image failed to load:",source.src));
  if(source.complete&&source.naturalWidth)resize();
- const ro=("ResizeObserver" in window)?new ResizeObserver(resize):null;
- if(ro)ro.observe(orb);else window.addEventListener("resize",resize,{passive:true});
- orb.addEventListener("pointermove",point,{passive:true});
- orb.addEventListener("pointerdown",point,{passive:true});
- window.addEventListener("pagehide",()=>{if(raf)cancelAnimationFrame(raf);if(ro)ro.disconnect();},{once:true});
+ if("ResizeObserver"in window){new ResizeObserver(resize).observe(orb)}
+ else window.addEventListener("resize",resize,{passive:true});
+ orb.addEventListener("pointermove",addPoint,{passive:true});
+ orb.addEventListener("pointerdown",addPoint,{passive:true});
+ orb.addEventListener("pointerleave",endStroke,{passive:true});
+ orb.addEventListener("pointerup",endStroke,{passive:true});
 })();
 </script>pt>
 
