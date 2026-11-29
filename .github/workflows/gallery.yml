@@ -78,6 +78,9 @@ jobs:
               # This artwork is the homepage hero visual, not a portfolio entry.
               if src == "طراحی سه‌بعدی/golden_glass_mannequin_web_3x.webp":
                   continue
+              # Social preview images are site metadata assets, not portfolio entries.
+              if path.name.lower() == "social-preview.jpg":
+                  continue
               existing = next(
                   (item for item in gallery
                    if isinstance(item, dict) and item.get("src") == src),
