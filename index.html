@@ -2529,11 +2529,7 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
 <section class="hero">
 
   
-  <div class="hero-orb" id="orb" aria-label="تصویر تعاملی یاسین">
-  <img class="hero-cartoon-base" src="/hero-reveal/cartoon.webp" alt="تصویر طراحی‌شده یاسین" fetchpriority="high">
-  <canvas class="hero-liquid-canvas" aria-hidden="true"></canvas>
-  <img class="hero-real-source" src="/hero-reveal/real.webp" alt="" aria-hidden="true">
-</div>
+  <div class="hero-orb" id="orb" aria-hidden="true"><img class="golden-hero-figure" src="/طراحی%20سه%E2%80%8Cبعدی/golden_glass_mannequin_web_3x.webp" alt="" fetchpriority="high"></div>
 
 
   <div class="hero-content">
@@ -4004,122 +4000,8 @@ body>.category-gallery-toolbar .category-back{
  },{threshold:.12,rootMargin:"0px 0px -35px 0px"});
  elements.forEach(el=>observer.observe(el));
 })();
-</script><style id="hero-liquid-reveal-effect">
-#orb.hero-orb{
- position:absolute!important;
- left:2%!important;right:auto!important;top:50%!important;bottom:auto!important;
- width:clamp(340px,42vw,590px)!important;
- height:clamp(460px,64vw,760px)!important;
- display:block!important;
- z-index:2!important;
- background:none!important;background-image:none!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- filter:drop-shadow(0 18px 38px rgba(0,0,0,.22))!important;
- transform:translate3d(0,-48%,0)!important;
- animation:none!important;opacity:1!important;
- pointer-events:auto!important;touch-action:none!important;
- overflow:visible!important;isolation:isolate!important;
-}
-#orb.hero-orb:after{display:none!important;content:none!important}
-#orb .hero-cartoon-base,#orb .hero-liquid-canvas{
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- object-fit:contain!important;object-position:center!important;
-}
-#orb .hero-cartoon-base{z-index:1!important;display:block!important;opacity:1!important;filter:none!important}
-#orb .hero-liquid-canvas{z-index:3!important;display:block!important;pointer-events:none!important}
-#orb .hero-real-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
-#orb .golden-hero-figure{display:none!important}
-@media(max-width:900px){
- #orb.hero-orb{
-  left:50%!important;right:auto!important;top:auto!important;bottom:0!important;
-  width:min(88vw,420px)!important;height:min(112vw,510px)!important;
-  transform:translateX(-50%)!important;opacity:1!important;
- }
- .hero{padding-bottom:clamp(390px,100vw,470px)!important}
-}
-@media(prefers-reduced-motion:reduce){#orb .hero-liquid-canvas{display:block!important}}
-</style>
-<script id="hero-liquid-reveal-controller">
-(()=>{
- const orb=document.getElementById("orb");
- if(!orb)return;
- const canvas=orb.querySelector(".hero-liquid-canvas");
- const source=orb.querySelector(".hero-real-source");
- const ctx=canvas&&canvas.getContext("2d");
- if(!canvas||!source||!ctx)return;
- let w=0,h=0,dpr=1,raf=0,last=null;
- const strokes=[];
- const brush=58;
- function imageRect(){
-  const iw=source.naturalWidth,ih=source.naturalHeight;
-  if(!iw||!ih)return null;
-  const scale=Math.min(w/iw,h/ih);
-  const dw=iw*scale,dh=ih*scale;
-  return {x:(w-dw)/2,y:(h-dh)/2,w:dw,h:dh};
- }
- function paint(){
-  raf=0;
-  if(!source.complete||!source.naturalWidth||!w||!h)return;
-  const r=imageRect(); if(!r)return;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,w,h);
-  ctx.globalCompositeOperation="source-over";
-  ctx.globalAlpha=1;
-  ctx.drawImage(source,r.x,r.y,r.w,r.h);
-  ctx.globalCompositeOperation="destination-in";
-  ctx.fillStyle="#fff";ctx.strokeStyle="#fff";
-  ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.shadowColor="rgba(255,255,255,.65)";ctx.shadowBlur=5;
-  for(const stroke of strokes){
-   if(!stroke.length)continue;
-   ctx.beginPath();
-   ctx.arc(stroke[0].x,stroke[0].y,brush/2,0,Math.PI*2);
-   ctx.fill();
-   if(stroke.length>1){
-    ctx.beginPath();ctx.moveTo(stroke[0].x,stroke[0].y);
-    for(let i=1;i<stroke.length;i++)ctx.lineTo(stroke[i].x,stroke[i].y);
-    ctx.lineWidth=brush;ctx.stroke();
-   }
-  }
-  ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
- }
- function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
- function resize(){
-  const box=orb.getBoundingClientRect();
-  if(!box.width||!box.height)return;
-  w=box.width;h=box.height;dpr=Math.min(window.devicePixelRatio||1,2);
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  canvas.style.width="100%";canvas.style.height="100%";
-  schedule();
- }
- function addPoint(e){
-  const box=orb.getBoundingClientRect();
-  const x=e.clientX-box.left,y=e.clientY-box.top;
-  if(x<0||y<0||x>box.width||y>box.height){last=null;return}
-  if(!w||!h)resize();
-  if(!last){strokes.push([{x,y}]);}
-  else{
-   const dx=x-last.x,dy=y-last.y;
-   const distance=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(distance/(brush*.22)));
-   const stroke=strokes[strokes.length-1];
-   for(let i=1;i<=steps;i++){
-    const t=i/steps;stroke.push({x:last.x+dx*t,y:last.y+dy*t});
-   }
-  }
-  last={x,y};schedule();
- }
- function endStroke(){last=null}
- source.addEventListener("load",resize);
- source.addEventListener("error",()=>console.error("Reveal image failed to load:",source.src));
- if(source.complete&&source.naturalWidth)resize();
- if("ResizeObserver"in window){new ResizeObserver(resize).observe(orb)}
- else window.addEventListener("resize",resize,{passive:true});
- orb.addEventListener("pointermove",addPoint,{passive:true});
- orb.addEventListener("pointerdown",addPoint,{passive:true});
- orb.addEventListener("pointerleave",endStroke,{passive:true});
- orb.addEventListener("pointerup",endStroke,{passive:true});
-})();
 </script>
+
 
 </body>
 </html>
