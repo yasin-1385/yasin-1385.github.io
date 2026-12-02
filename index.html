@@ -2505,6 +2505,30 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
 .tools-coming-soon{text-align:center;color:#8394aa;font-size:10px;margin-top:25px}
 @media(max-width:650px){.design-tools-section{padding:78px 6%}.tools-heading{align-items:flex-start;flex-direction:column;gap:10px}.tools-heading>p{max-width:none}.palette-tool{padding:20px 15px;border-radius:18px}.palette-controls{gap:10px}.harmony-control{flex:1}.harmony-control select{min-width:0;width:100%}.palette-swatches{gap:7px}.palette-swatch{border-radius:9px}.palette-swatch-color{height:75px}.palette-swatch-code{font-size:8px;padding:9px 3px 2px}.palette-swatch-label{font-size:7px;padding:2px 2px 8px}.palette-actions{align-items:flex-start;flex-direction:column}.palette-actions button{width:100%}}
 @media(max-width:360px){.palette-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}.palette-swatch-color{height:85px}}
+
+/* TYPOGRAPHY TESTER */
+.type-tool{max-width:1000px;margin:22px auto 0;padding:clamp(20px,4vw,38px);border:1px solid rgba(255,255,255,.17);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 #ffffff20,0 22px 60px #0003}
+.type-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}
+.type-tool-heading h3{font-size:clamp(20px,3vw,28px);margin:10px 0}.type-tool-heading p{font-size:11px;color:#aebdd1;line-height:1.9}
+.type-tool-mark{font-size:42px;font-weight:900;color:#c5ddf7;opacity:.8}
+.type-tool-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px}
+.type-tool-controls{display:flex;flex-direction:column;gap:15px;min-width:0}
+.type-field{display:flex;flex-direction:column;gap:8px;color:#b9c8dc;font-size:10px;min-width:0}
+.type-field select,.type-field textarea{width:100%;border:1px solid #ffffff2c;border-radius:10px;background:#121e31;color:#f4f7fc;padding:11px 12px;font:inherit;font-size:11px;outline:none}
+.type-field textarea{resize:vertical;min-height:84px;line-height:1.9}
+.type-field select:focus,.type-field textarea:focus{border-color:#c5ddf799}
+.type-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.type-range-field{display:grid;grid-template-columns:1fr auto;align-items:center}
+.type-range-field output{color:#e4f1ff;font-size:11px;direction:ltr}
+.type-range-field input{grid-column:1/-1;width:100%;accent-color:#c5ddf7;cursor:pointer}
+.type-copy-button{height:42px;border:1px solid #c5ddf755;border-radius:999px;background:#d6e9ff;color:#101827;font:inherit;font-size:10px;font-weight:bold;cursor:pointer}
+.type-copy-button:hover{background:#edf6ff}.type-status{min-height:16px;color:#9eafc5;font-size:10px}
+.type-preview-panel{min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:22px;border:1px solid #ffffff25;border-radius:16px;background:radial-gradient(circle at 85% 15%,#7898bd24,transparent 45%),#080f1c}
+.type-preview-label,.type-preview-footer{color:#91a7c2;font-size:9px;letter-spacing:2px}
+.type-preview{display:flex;align-items:center;justify-content:center;min-height:190px;overflow-wrap:anywhere;white-space:pre-wrap;color:#f4f7fc;font-family:Vazirmatn,Tahoma,sans-serif;font-size:36px;font-weight:700;line-height:1.7;text-align:right}
+.type-preview-footer{direction:ltr;text-align:left}
+@media(max-width:650px){.type-tool{padding:20px 15px;border-radius:18px}.type-tool-layout{grid-template-columns:1fr}.type-preview-panel{min-height:240px}.type-preview{min-height:145px;font-size:30px}.type-tool-mark{font-size:34px}}
+
 </style>
 
 </head>
@@ -2648,6 +2672,26 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
     <div class="palette-actions">
       <span id="paletteStatus" role="status">برای کپی هر رنگ، روی آن بزن.</span>
       <button type="button" id="copyPalette">کپی همه کدها</button>
+    </div>
+  </div>
+
+  <div class="type-tool">
+    <div class="type-tool-heading"><div><span class="tool-kicker">02 / TYPOGRAPHY TOOL</span><h3>آزمایشگاه تایپوگرافی</h3><p>متن خودت را وارد کن و فونت، اندازه و وزن آن را زنده تنظیم کن.</p></div><span class="type-tool-mark" aria-hidden="true">Aa</span></div>
+    <div class="type-tool-layout">
+      <div class="type-tool-controls">
+        <label class="type-field">متن نمونه<textarea id="typeText" rows="3" maxlength="180">طراحی خوب، از انتخاب‌های درست شروع می‌شود.</textarea></label>
+        <div class="type-control-grid">
+          <label class="type-field">فونت<select id="typeFont"><option value="Vazirmatn, Tahoma, sans-serif">Vazirmatn</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Courier New</option></select></label>
+          <label class="type-field">وزن فونت<select id="typeWeight"><option value="400">معمولی · 400</option><option value="500">متوسط · 500</option><option value="700" selected>ضخیم · 700</option><option value="900">خیلی ضخیم · 900</option></select></label>
+        </div>
+        <label class="type-field type-range-field">اندازه متن <output id="typeSizeValue">36px</output><input id="typeSize" type="range" min="16" max="72" value="36"></label>
+        <div class="type-control-grid">
+          <label class="type-field">فاصله خطوط<select id="typeLineHeight"><option value="1.4">فشرده · 1.4</option><option value="1.7" selected>متعادل · 1.7</option><option value="2">باز · 2</option></select></label>
+          <label class="type-field">چیدمان متن<select id="typeAlign"><option value="right" selected>راست‌چین</option><option value="center">وسط‌چین</option><option value="left">چپ‌چین</option></select></label>
+        </div>
+        <button type="button" class="type-copy-button" id="typeCopyCss">کپی کد CSS</button><p class="type-status" id="typeStatus" role="status">تغییرات را در پیش‌نمایش ببین.</p>
+      </div>
+      <div class="type-preview-panel"><span class="type-preview-label">پیش‌نمایش زنده</span><div id="typePreview" class="type-preview" dir="auto">طراحی خوب، از انتخاب‌های درست شروع می‌شود.</div><span class="type-preview-footer">Aa · TYPOGRAPHY PREVIEW</span></div>
     </div>
   </div>
   <p class="tools-coming-soon">ابزارهای بیشتری در آینده به این بخش اضافه می‌شوند.</p>
@@ -4144,6 +4188,32 @@ body>.category-gallery-toolbar .category-back{
  });
  copyButton.addEventListener("click",()=>copyText(currentPalette.join("  "), "همه کدهای پالت کپی شدند."));
  buildPalette();
+})();
+</script>
+
+
+<script id="typography-tool-script">
+(()=>{
+ const ids=["typeText","typeFont","typeWeight","typeSize","typeSizeValue","typeLineHeight","typeAlign","typePreview","typeCopyCss","typeStatus"];
+ const e=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+ if(ids.some(id=>!e[id]))return;
+ function update(){
+  e.typePreview.textContent=e.typeText.value||"متن نمونه شما اینجا نمایش داده می‌شود.";
+  e.typePreview.style.fontFamily=e.typeFont.value;e.typePreview.style.fontWeight=e.typeWeight.value;
+  e.typePreview.style.fontSize=e.typeSize.value+"px";e.typePreview.style.lineHeight=e.typeLineHeight.value;
+  e.typePreview.style.textAlign=e.typeAlign.value;e.typeSizeValue.textContent=e.typeSize.value+"px";
+ }
+ function css(){return ".typography-sample {\n  font-family: "+e.typeFont.value+";\n  font-size: "+e.typeSize.value+"px;\n  font-weight: "+e.typeWeight.value+";\n  line-height: "+e.typeLineHeight.value+";\n  text-align: "+e.typeAlign.value+";\n}";}
+ async function copy(){
+  try{
+   const value=css();
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+   else{const a=document.createElement("textarea");a.value=value;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();if(!ok)throw Error("copy failed");}
+   e.typeStatus.textContent="کد CSS کپی شد.";
+  }catch(err){e.typeStatus.textContent="کپی خودکار انجام نشد؛ دوباره تلاش کن."}
+ }
+ ["typeText","typeFont","typeWeight","typeSize","typeLineHeight","typeAlign"].forEach(id=>e[id].addEventListener("input",update));
+ e.typeCopyCss.addEventListener("click",copy);update();
 })();
 </script>
 
