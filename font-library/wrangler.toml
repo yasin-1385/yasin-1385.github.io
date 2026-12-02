@@ -1,0 +1,25 @@
+name = "font-library-api"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+
+[[r2_buckets]]
+binding = "FONTS_A"
+bucket_name = "font-library-a"
+
+# Optional extra buckets. They do not multiply the R2 free storage allowance.
+# [[r2_buckets]]
+# binding = "FONTS_B"
+# bucket_name = "font-library-b"
+
+# [[r2_buckets]]
+# binding = "FONTS_C"
+# bucket_name = "font-library-c"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "font-library-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+STORAGE_LIMIT_BYTES = "9500000000"
+SITE_ORIGIN = "https://yasin-1385.github.io"
