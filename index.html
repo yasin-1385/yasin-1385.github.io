@@ -2529,6 +2529,26 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
 .type-preview-footer{direction:ltr;text-align:left}
 @media(max-width:650px){.type-tool{padding:20px 15px;border-radius:18px}.type-tool-layout{grid-template-columns:1fr}.type-preview-panel{min-height:240px}.type-preview{min-height:145px;font-size:30px}.type-tool-mark{font-size:34px}}
 
+
+/* FONT LIBRARY + PNG EXPORT */
+.type-tool-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.type-field input[type="search"]{width:100%;height:40px;border:1px solid #ffffff2c;border-radius:10px;background:#121e31;color:#f4f7fc;padding:0 12px;font:inherit;font-size:11px;outline:none}
+.type-field input[type="search"]:focus{border-color:#c5ddf799}
+.type-preview-panel{min-width:0;justify-content:flex-start}
+.type-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.type-preview-toolbar>label{display:flex;align-items:center;gap:8px;color:#aebdd1;font-size:10px}
+.type-preview-toolbar select{max-width:125px;border:1px solid #ffffff2c;border-radius:8px;background:#121e31;color:#f4f7fc;padding:7px;font:inherit;font-size:10px}
+.type-artboard{width:min(100%,430px);aspect-ratio:1/1;margin:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:9%;border:1px solid #ffffff25;border-radius:4px;background:#101D35;box-shadow:0 15px 40px #0004}
+.type-preview{width:100%;min-height:0;display:block;overflow-wrap:anywhere;white-space:pre-wrap;color:#f4f7fc;font-family:Vazirmatn,Tahoma,sans-serif;font-size:36px;font-weight:700;line-height:1.7;text-align:right}
+.type-export-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.type-color-field{display:flex;align-items:center;gap:7px;color:#b9c8dc;font-size:10px}
+.type-color-field input{width:35px;height:30px;padding:2px;border:1px solid #ffffff35;border-radius:7px;background:#ffffff12;cursor:pointer}
+.type-download-button{flex:1;min-width:150px;height:42px;padding:0 15px;border:1px solid #c5ddf7;border-radius:999px;background:#d6e9ff;color:#101827;font:inherit;font-size:10px;font-weight:bold;cursor:pointer}
+.type-download-button:hover{background:#edf6ff}
+.type-download-button:disabled{opacity:.6;cursor:wait}
+.type-preview-footer{margin-top:auto}
+@media(max-width:650px){.type-tool-layout{grid-template-columns:1fr}.type-preview-panel{min-height:0}.type-artboard{width:min(100%,360px)}.type-export-controls{gap:8px}.type-download-button{flex-basis:100%}}
+
 </style>
 
 </head>
@@ -2681,7 +2701,16 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
       <div class="type-tool-controls">
         <label class="type-field">متن نمونه<textarea id="typeText" rows="3" maxlength="180">طراحی خوب، از انتخاب‌های درست شروع می‌شود.</textarea></label>
         <div class="type-control-grid">
-          <label class="type-field">فونت<select id="typeFont"><option value="Vazirmatn, Tahoma, sans-serif">Vazirmatn</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Courier New</option></select></label>
+          <label class="type-field">جست‌وجو در کتابخانه فونت‌ها<input id="typeFontSearch" type="search" placeholder="نام فونت را بنویس..." autocomplete="off"></label>
+          <label class="type-field">انتخاب فونت
+            <select id="typeFont">
+              <optgroup label="فونت‌های فارسی و عربی">
+                <option value="Vazirmatn">Vazirmatn</option><option value="Noto Sans Arabic">Noto Sans Arabic</option><option value="Noto Naskh Arabic">Noto Naskh Arabic</option><option value="Cairo">Cairo</option><option value="Tajawal">Tajawal</option><option value="Almarai">Almarai</option><option value="Changa">Changa</option><option value="El Messiri">El Messiri</option><option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option><option value="Readex Pro">Readex Pro</option><option value="Alexandria">Alexandria</option><option value="Lalezar">Lalezar</option><option value="Markazi Text">Markazi Text</option><option value="Amiri">Amiri</option><option value="Aref Ruqaa">Aref Ruqaa</option><option value="Mada">Mada</option><option value="Baloo Bhaijaan 2">Baloo Bhaijaan 2</option>
+              </optgroup>
+              <optgroup label="فونت‌های لاتین"><option value="Rubik">Rubik</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option>
+              </optgroup>
+            </select>
+          </label>
           <label class="type-field">وزن فونت<select id="typeWeight"><option value="400">معمولی · 400</option><option value="500">متوسط · 500</option><option value="700" selected>ضخیم · 700</option><option value="900">خیلی ضخیم · 900</option></select></label>
         </div>
         <label class="type-field type-range-field">اندازه متن <output id="typeSizeValue">36px</output><input id="typeSize" type="range" min="16" max="72" value="36"></label>
@@ -2691,7 +2720,16 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
         </div>
         <button type="button" class="type-copy-button" id="typeCopyCss">کپی کد CSS</button><p class="type-status" id="typeStatus" role="status">تغییرات را در پیش‌نمایش ببین.</p>
       </div>
-      <div class="type-preview-panel"><span class="type-preview-label">پیش‌نمایش زنده</span><div id="typePreview" class="type-preview" dir="auto">طراحی خوب، از انتخاب‌های درست شروع می‌شود.</div><span class="type-preview-footer">Aa · TYPOGRAPHY PREVIEW</span></div>
+      <div class="type-preview-panel">
+        <div class="type-preview-toolbar"><span class="type-preview-label">پیش‌نمایش زنده</span><label>نسبت تصویر<select id="typeRatio"><option value="1 / 1">مربع · 1:1</option><option value="4 / 5">عمودی · 4:5</option><option value="16 / 9">افقی · 16:9</option></select></label></div>
+        <div id="typeArtboard" class="type-artboard"><div id="typePreview" class="type-preview" dir="auto">طراحی خوب، از انتخاب‌های درست شروع می‌شود.</div></div>
+        <div class="type-export-controls">
+          <label class="type-color-field">رنگ نوشته<input id="typeTextColor" type="color" value="#F4F7FC"></label>
+          <label class="type-color-field">رنگ پس‌زمینه<input id="typeBackground" type="color" value="#101D35"></label>
+          <button type="button" class="type-download-button" id="typeDownloadPng">دانلود تصویر PNG</button>
+        </div>
+        <p class="type-preview-footer">PNG EXPORT · HIGH RESOLUTION</p>
+      </div>
     </div>
   </div>
   <p class="tools-coming-soon">ابزارهای بیشتری در آینده به این بخش اضافه می‌شوند.</p>
@@ -4194,16 +4232,37 @@ body>.category-gallery-toolbar .category-back{
 
 <script id="typography-tool-script">
 (()=>{
- const ids=["typeText","typeFont","typeWeight","typeSize","typeSizeValue","typeLineHeight","typeAlign","typePreview","typeCopyCss","typeStatus"];
+ const ids=["typeText","typeFont","typeFontSearch","typeWeight","typeSize","typeSizeValue","typeLineHeight","typeAlign","typePreview","typeCopyCss","typeStatus","typeRatio","typeArtboard","typeTextColor","typeBackground","typeDownloadPng"];
  const e=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  if(ids.some(id=>!e[id]))return;
- function update(){
-  e.typePreview.textContent=e.typeText.value||"متن نمونه شما اینجا نمایش داده می‌شود.";
-  e.typePreview.style.fontFamily=e.typeFont.value;e.typePreview.style.fontWeight=e.typeWeight.value;
-  e.typePreview.style.fontSize=e.typeSize.value+"px";e.typePreview.style.lineHeight=e.typeLineHeight.value;
-  e.typePreview.style.textAlign=e.typeAlign.value;e.typeSizeValue.textContent=e.typeSize.value+"px";
+ let loadedFont="";
+ function loadFont(name){
+  if(name===loadedFont)return Promise.resolve();
+  loadedFont=name;
+  let link=document.getElementById("google-font-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-"));
+  if(!link){link=document.createElement("link");link.rel="stylesheet";link.id="google-font-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-");link.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(name)+"&display=swap";document.head.appendChild(link);}
+  return new Promise(resolve=>{
+   if(document.fonts&&document.fonts.check('16px "'+name+'"')){resolve();return;}
+   link.addEventListener("load",()=>resolve(),{once:true});
+   link.addEventListener("error",()=>resolve(),{once:true});
+   setTimeout(resolve,3500);
+  });
  }
- function css(){return ".typography-sample {\n  font-family: "+e.typeFont.value+";\n  font-size: "+e.typeSize.value+"px;\n  font-weight: "+e.typeWeight.value+";\n  line-height: "+e.typeLineHeight.value+";\n  text-align: "+e.typeAlign.value+";\n}";}
+ function update(){
+  const family=e.typeFont.value;
+  e.typePreview.textContent=e.typeText.value||"متن نمونه شما اینجا نمایش داده می‌شود.";
+  e.typePreview.style.fontFamily='"'+family+'",Tahoma,sans-serif';
+  e.typePreview.style.fontWeight=e.typeWeight.value;
+  e.typePreview.style.fontSize=e.typeSize.value+"px";
+  e.typePreview.style.lineHeight=e.typeLineHeight.value;
+  e.typePreview.style.textAlign=e.typeAlign.value;
+  e.typePreview.style.color=e.typeTextColor.value;
+  e.typeArtboard.style.background=e.typeBackground.value;
+  e.typeArtboard.style.aspectRatio=e.typeRatio.value;
+  e.typeSizeValue.textContent=e.typeSize.value+"px";
+  loadFont(family);
+ }
+ function css(){return ".typography-sample {\n  font-family: '"+e.typeFont.value+"', sans-serif;\n  font-size: "+e.typeSize.value+"px;\n  font-weight: "+e.typeWeight.value+";\n  line-height: "+e.typeLineHeight.value+";\n  text-align: "+e.typeAlign.value+";\n  color: "+e.typeTextColor.value+";\n}";}
  async function copy(){
   try{
    const value=css();
@@ -4212,8 +4271,41 @@ body>.category-gallery-toolbar .category-back{
    e.typeStatus.textContent="کد CSS کپی شد.";
   }catch(err){e.typeStatus.textContent="کپی خودکار انجام نشد؛ دوباره تلاش کن."}
  }
- ["typeText","typeFont","typeWeight","typeSize","typeLineHeight","typeAlign"].forEach(id=>e[id].addEventListener("input",update));
- e.typeCopyCss.addEventListener("click",copy);update();
+ function filterFonts(){
+  const q=e.typeFontSearch.value.trim().toLowerCase();
+  [...e.typeFont.options].forEach(option=>{option.hidden=!!q&&!option.text.toLowerCase().includes(q);});
+  [...e.typeFont.querySelectorAll("optgroup")].forEach(group=>{group.hidden=[...group.options].every(option=>option.hidden);});
+  const visible=[...e.typeFont.options].filter(option=>!option.hidden);
+  if(visible.length&&e.typeFont.selectedOptions[0]?.hidden){e.typeFont.value=visible[0].value;update();}
+ }
+ let html2canvasPromise;
+ function getHtml2Canvas(){
+  if(window.html2canvas)return Promise.resolve(window.html2canvas);
+  if(html2canvasPromise)return html2canvasPromise;
+  html2canvasPromise=new Promise((resolve,reject)=>{
+   const tag=document.createElement("script");tag.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+   tag.onload=()=>resolve(window.html2canvas);tag.onerror=()=>reject(Error("PNG library failed to load"));document.head.appendChild(tag);
+  });
+  return html2canvasPromise;
+ }
+ async function downloadPng(){
+  e.typeDownloadPng.disabled=true;e.typeDownloadPng.textContent="در حال آماده‌سازی PNG...";
+  e.typeStatus.textContent="در حال بارگذاری فونت و ساخت تصویر باکیفیت...";
+  try{
+   await loadFont(e.typeFont.value);
+   if(document.fonts)await document.fonts.ready;
+   const render=await getHtml2Canvas();
+   const width=e.typeArtboard.getBoundingClientRect().width;
+   const canvas=await render(e.typeArtboard,{backgroundColor:e.typeBackground.value,scale:Math.max(2,1080/width),useCORS:true,logging:false});
+   const link=document.createElement("a");link.download="typography-design.png";link.href=canvas.toDataURL("image/png");link.click();
+   e.typeStatus.textContent="تصویر PNG آماده و دانلود شد.";
+  }catch(err){e.typeStatus.textContent="ساخت PNG ناموفق بود؛ اتصال اینترنت را بررسی و دوباره امتحان کن."}
+  finally{e.typeDownloadPng.disabled=false;e.typeDownloadPng.textContent="دانلود تصویر PNG";}
+ }
+ ["typeText","typeFont","typeWeight","typeSize","typeLineHeight","typeAlign","typeRatio","typeTextColor","typeBackground"].forEach(id=>e[id].addEventListener("input",update));
+ e.typeFontSearch.addEventListener("input",filterFonts);
+ e.typeCopyCss.addEventListener("click",copy);e.typeDownloadPng.addEventListener("click",downloadPng);
+ update();
 })();
 </script>
 
