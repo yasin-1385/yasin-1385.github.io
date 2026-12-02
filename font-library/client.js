@@ -13,6 +13,8 @@
     },
     async load(font) {
       if (!font || !font.id) throw new Error("Invalid font record");
+      const used = await fetch(api + "/api/font/" + encodeURIComponent(font.id) + "/use", { method: "POST" });
+      if (!used.ok) throw new Error("Could not record font usage");
       if (cache.has(font.id)) return cache.get(font.id);
       const response = await fetch(api + "/api/font/" + encodeURIComponent(font.id));
       if (!response.ok) throw new Error("Font file unavailable");
