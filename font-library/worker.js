@@ -10,9 +10,6 @@ const CORS_HEADERS = {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS } });
 }
-function buckets(env) {
-  return [["A", env.FONTS_A], ["B", env.FONTS_B], ["C", env.FONTS_C]].filter((entry) => Boolean(entry[1]));
-}
 function extensionOf(name) {
   const match = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
   return match ? match[1] : "";
@@ -26,6 +23,37 @@ function validFontBytes(bytes, ext) {
 }
 function safeName(value) {
   return String(value || "فونت جدید").replace(/[<>"'\\\x60]/g, "").trim().slice(0, 80) || "فونت جدید";
+}
+function ghHeaders(env, extra = {}) {
+  return { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...extra };
+}
+function repoPath(env, suffix = "") {
+  const repo = String(env.GITHUB_REPO || "").trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error("GITHUB_REPO is not configured");
+  return "https://api.github.com/repos/" + repo + suffix;
+}
+async function ghJson(env, url, init = {}) {
+  const response = await fetch(url, { ...init, headers: ghHeaders(env, init.headers || {}) });
+  const body = await response.text();
+  if (!response.ok) throw new Error("GitHub API " + response.status + ": " + body.slice(0, 500));
+  return body ? JSON.parse(body) : {};
+}
+async function createReleaseAsset(env, id, family, originalName, ext, buffer, contentType) {
+  const tag = "font-" + id;
+  const release = await ghJson(env, repoPath(env, "/releases"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tag_name: tag, name: "Font: " + family, body: "Managed font asset. Added by the font library bot.", draft: false, prerelease: true })
+  });
+  const uploadUrl = "https://uploads.github.com/repos/" + env.GITHUB_REPO + "/releases/" + release.id + "/assets?name=" + encodeURIComponent(originalName);
+  const uploaded = await ghJson(env, uploadUrl, { method: "POST", headers: { "Content-Type": contentType, "Content-Length": String(buffer.byteLength) }, body: buffer });
+  return { releaseId: release.id, assetId: uploaded.id, objectKey: String(release.id) + ":" + String(uploaded.id) };
+}
+async function deleteReleaseAsset(env, objectKey) {
+  const [releaseId, assetId] = String(objectKey).split(":");
+  if (!releaseId || !assetId) throw new Error("Invalid GitHub release asset reference");
+  await ghJson(env, repoPath(env, "/releases/assets/" + assetId), { method: "DELETE" });
+  await ghJson(env, repoPath(env, "/releases/" + releaseId), { method: "DELETE" });
 }
 async function sendTelegram(env, chatId, message) {
   await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chatId, text: message }) });
@@ -59,18 +87,18 @@ async function telegramWebhook(request, env) {
     await sendTelegram(env, chatId, "حجم هر فایل باید حداکثر ۲۰ مگابایت باشد.");
     return json({ ok: true });
   }
-  const fileInfoResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getFile?file_id=" + encodeURIComponent(doc.file_id));
-  const fileInfo = await fileInfoResponse.json();
-  if (!fileInfo.ok || !fileInfo.result || !fileInfo.result.file_path) {
+  const infoResponse = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/getFile?file_id=" + encodeURIComponent(doc.file_id));
+  const info = await infoResponse.json();
+  if (!info.ok || !info.result || !info.result.file_path) {
     await sendTelegram(env, chatId, "دریافت فایل از تلگرام ناموفق بود. دوباره تلاش کن.");
     return json({ ok: true });
   }
-  const downloadResponse = await fetch("https://api.telegram.org/file/bot" + env.TELEGRAM_BOT_TOKEN + "/" + fileInfo.result.file_path);
-  if (!downloadResponse.ok) {
+  const download = await fetch("https://api.telegram.org/file/bot" + env.TELEGRAM_BOT_TOKEN + "/" + info.result.file_path);
+  if (!download.ok) {
     await sendTelegram(env, chatId, "دانلود فایل از تلگرام ناموفق بود.");
     return json({ ok: true });
   }
-  const buffer = await downloadResponse.arrayBuffer();
+  const buffer = await download.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   if (bytes.byteLength > MAX_FILE_BYTES || !validFontBytes(bytes, ext)) {
     await sendTelegram(env, chatId, "محتوای فایل با فرمت فونت اعلام‌شده مطابقت ندارد یا حجم آن بیش از حد مجاز است.");
@@ -83,44 +111,50 @@ async function telegramWebhook(request, env) {
     await sendTelegram(env, chatId, "این فایل قبلاً در کتابخانه ثبت شده است: " + duplicate.family + "؛ نسخه تکراری ذخیره نشد.");
     return json({ ok: true });
   }
-  const configuredBuckets = buckets(env);
-  if (!configuredBuckets.length) {
-    await sendTelegram(env, chatId, "فضای ذخیره‌سازی هنوز به Worker متصل نشده است.");
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+    await sendTelegram(env, chatId, "اتصال GitHub هنوز تنظیم نشده است؛ فایل ذخیره نشد.");
     return json({ ok: true });
   }
   const cap = Number(env.STORAGE_LIMIT_BYTES || DEFAULT_STORAGE_LIMIT);
   const sizeRow = await env.DB.prepare("SELECT COALESCE(SUM(size_bytes), 0) AS total FROM fonts").first();
-  let total = Number(sizeRow && sizeRow.total || 0);
+  const total = Number(sizeRow && sizeRow.total || 0);
   if (bytes.byteLength > cap) {
     await sendTelegram(env, chatId, "این فایل از کل ظرفیت مجاز کتابخانه بزرگ‌تر است.");
     return json({ ok: true });
   }
-  while (total + bytes.byteLength > cap) {
-    const victim = await env.DB.prepare("SELECT id, object_key, bucket_key, size_bytes, family, use_count FROM fonts ORDER BY use_count ASC, last_used_at ASC, created_at ASC LIMIT 1").first();
+  let projected = total;
+  const victims = [];
+  while (projected + bytes.byteLength > cap) {
+    const victim = await env.DB.prepare("SELECT id, object_key, size_bytes, family, use_count FROM fonts ORDER BY use_count ASC, last_used_at ASC, created_at ASC LIMIT 1 OFFSET ?").bind(victims.length).first();
     if (!victim) {
       await sendTelegram(env, chatId, "فضای کافی وجود ندارد و فونتی برای آزادسازی فضا در کتابخانه ثبت نشده است.");
       return json({ ok: true });
     }
-    const victimBucket = configuredBuckets.find((item) => item[0] === victim.bucket_key);
-    if (!victimBucket) {
-      await sendTelegram(env, chatId, "یکی از فضاهای ذخیره‌سازی در دسترس نیست؛ برای جلوگیری از حذف ناامن، عملیات متوقف شد.");
-      return json({ ok: true });
-    }
-    await victimBucket[1].delete(victim.object_key);
-    await env.DB.prepare("DELETE FROM fonts WHERE id = ?").bind(victim.id).run();
-    total -= Number(victim.size_bytes || 0);
+    victims.push(victim);
+    projected -= Number(victim.size_bytes || 0);
   }
-  const perBucket = await env.DB.prepare("SELECT bucket_key, COALESCE(SUM(size_bytes), 0) AS total FROM fonts GROUP BY bucket_key").all();
-  const usageByBucket = new Map((perBucket.results || []).map((row) => [row.bucket_key, Number(row.total)]));
-  configuredBuckets.sort((a, b) => (usageByBucket.get(a[0]) || 0) - (usageByBucket.get(b[0]) || 0));
-  const chosen = configuredBuckets[0];
   const id = crypto.randomUUID();
-  const objectKey = "fonts/" + hash + "." + ext;
   const family = safeName(message.caption || doc.file_name.replace(/\.[^.]+$/, ""));
   const contentType = ext === "woff2" ? "font/woff2" : ext === "woff" ? "font/woff" : ext === "otf" ? "font/otf" : "font/ttf";
-  await chosen[1].put(objectKey, buffer, { httpMetadata: { contentType, cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { fontId: id, family, sha256: hash } });
-  await env.DB.prepare("INSERT INTO fonts (id, family, original_name, extension, bucket_key, object_key, size_bytes, sha256, use_count, created_at, last_used_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))").bind(id, family, doc.file_name, ext, chosen[0], objectKey, bytes.byteLength, hash).run();
-  await sendTelegram(env, chatId, "فونت با موفقیت به کتابخانه اضافه شد.\nنام: " + family + "\nحجم: " + (bytes.byteLength / 1024).toFixed(1) + " کیلوبایت\nفضا: " + chosen[0]);
+  let stored;
+  try {
+    stored = await createReleaseAsset(env, id, family, doc.file_name, ext, buffer, contentType);
+  } catch (error) {
+    await sendTelegram(env, chatId, "ذخیره در GitHub ناموفق بود؛ فونت‌های قبلی حذف نشدند. خطا: " + String(error.message || error).slice(0, 250));
+    return json({ ok: true });
+  }
+  try {
+    for (const victim of victims) {
+      await deleteReleaseAsset(env, victim.object_key);
+      await env.DB.prepare("DELETE FROM fonts WHERE id = ?").bind(victim.id).run();
+    }
+    await env.DB.prepare("INSERT INTO fonts (id, family, original_name, extension, bucket_key, object_key, size_bytes, sha256, use_count, created_at, last_used_at) VALUES (?, ?, ?, ?, 'GITHUB_RELEASE', ?, ?, ?, 0, datetime('now'), datetime('now'))").bind(id, family, doc.file_name, ext, stored.objectKey, bytes.byteLength, hash).run();
+  } catch (error) {
+    try { await deleteReleaseAsset(env, stored.objectKey); } catch (_) {}
+    await sendTelegram(env, chatId, "ثبت نهایی فونت کامل نشد. برای جلوگیری از ناسازگاری، فایل تازه پاک شد. خطا: " + String(error.message || error).slice(0, 200));
+    return json({ ok: true });
+  }
+  await sendTelegram(env, chatId, "فونت در GitHub Releases ذخیره شد.\nنام: " + family + "\nحجم: " + (bytes.byteLength / 1024).toFixed(1) + " کیلوبایت\nتعداد فونت‌های آزادشده: " + victims.length);
   return json({ ok: true });
 }
 async function handleApi(request, env, url) {
@@ -145,15 +179,15 @@ async function handleApi(request, env, url) {
   if (request.method === "GET" && match && !url.pathname.endsWith("/use")) {
     const font = await env.DB.prepare("SELECT * FROM fonts WHERE id = ?").bind(match[1]).first();
     if (!font) return json({ error: "Font not found" }, 404);
-    const binding = buckets(env).find((item) => item[0] === font.bucket_key);
-    if (!binding) return json({ error: "Storage unavailable" }, 503);
-    const object = await binding[1].get(font.object_key);
-    if (!object) return json({ error: "Font file missing" }, 404);
+    if (font.bucket_key !== "GITHUB_RELEASE") return json({ error: "Unsupported legacy storage record" }, 503);
+    const [releaseId, assetId] = String(font.object_key).split(":");
+    const response = await fetch(repoPath(env, "/releases/assets/" + assetId), { headers: ghHeaders(env, { Accept: "application/octet-stream" }) });
+    if (!response.ok) return json({ error: "GitHub asset unavailable" }, 502);
     const headers = new Headers(CORS_HEADERS);
-    headers.set("Content-Type", object.httpMetadata && object.httpMetadata.contentType || "application/octet-stream");
+    headers.set("Content-Type", response.headers.get("Content-Type") || (font.extension === "woff2" ? "font/woff2" : font.extension === "woff" ? "font/woff" : font.extension === "otf" ? "font/otf" : "font/ttf"));
     headers.set("Cache-Control", "public, max-age=86400");
     headers.set("Content-Disposition", "inline; filename*=UTF-8''" + encodeURIComponent(font.original_name));
-    return new Response(object.body, { headers });
+    return new Response(response.body, { headers });
   }
   return json({ error: "Not found" }, 404);
 }
@@ -162,7 +196,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
     if (url.pathname === "/telegram/webhook" && request.method === "POST") return telegramWebhook(request, env);
-    if (url.pathname === "/health") return json({ ok: true, service: "font-library" });
+    if (url.pathname === "/health") return json({ ok: true, service: "font-library", storage: "github-releases" });
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     return json({ error: "Not found" }, 404);
   }
