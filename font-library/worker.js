@@ -46,7 +46,7 @@ async function createReleaseAsset(env, id, family, originalName, ext, buffer, co
     body: JSON.stringify({ tag_name: tag, name: "Font: " + family, body: "Managed font asset. Added by the font library bot.", draft: false, prerelease: true })
   });
   const uploadUrl = "https://uploads.github.com/repos/" + env.GITHUB_REPO + "/releases/" + release.id + "/assets?name=" + encodeURIComponent(originalName);
-  const uploaded = await ghJson(env, uploadUrl, { method: "POST", headers: { "Content-Type": contentType, "Content-Length": String(buffer.byteLength) }, body: buffer });
+  const uploaded = await ghJson(env, uploadUrl, { method: "POST", headers: { "Content-Type": contentType }, body: buffer });
   return { releaseId: release.id, assetId: uploaded.id, objectKey: String(release.id) + ":" + String(uploaded.id) };
 }
 async function deleteReleaseAsset(env, objectKey) {
