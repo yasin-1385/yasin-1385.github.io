@@ -2,46 +2,39 @@
 
 This folder contains an isolated Cloudflare Worker backend for the typography tool. It does not modify the portfolio gallery, images.json, or the GitHub Pages build.
 
+## Storage backend: GitHub Releases (no R2)
+Font binaries are uploaded as assets attached to individual prereleases in the repository configured by GITHUB_REPO. They are not committed into the website branch and do not enter the Pages gallery. Each font gets its own release tag. The database stores release and asset IDs.
+
+When the configured logical capacity is reached, the worker selects the least-used font first; last-used time and creation time break ties. It uploads the new asset before deleting selected old assets, so a failed upload does not destroy existing fonts. Deleting a Release Asset removes the stored binary; the corresponding release is then deleted too.
+
 ## Features
-- Telegram webhook: only the configured admin Telegram user can add fonts.
-- TTF, OTF, WOFF and WOFF2 extension plus file-signature validation.
+- Telegram webhook restricted to one configured admin Telegram user ID.
+- TTF, OTF, WOFF and WOFF2 file-signature validation; max 20 MB per file.
 - Duplicate detection by SHA-256.
 - D1 catalogue with usage counts.
-- Multiple optional R2 bucket bindings behind one API.
-- Capacity manager: when the configured logical capacity is reached, it removes the font with the lowest use count first; last-use time is the tie-breaker.
+- GitHub Releases asset storage; no R2 bucket or R2 billing setup.
 - API: GET /health, GET /api/fonts?q=..., GET /api/usage, GET /api/font/:id.
 
-## Important storage pricing note
-Cloudflare R2's free allowance is 10 GB-month per Cloudflare account, not 10 GB per bucket. Creating more buckets in the same account does not multiply the free allowance. Multiple bindings here are for organization and future expansion. The default logical cap is 9.5 GB to leave a safety margin. Storage above the free allowance can be billed.
+## Required Cloudflare Worker secrets
+- GITHUB_TOKEN: fine-grained GitHub token with Contents read/write permission on the configured repository (used for release and asset API operations).
+- TELEGRAM_BOT_TOKEN: token from @BotFather.
+- TELEGRAM_WEBHOOK_SECRET: random secret string.
+- ADMIN_TELEGRAM_ID: your numeric Telegram user ID.
+
+Set GITHUB_REPO in wrangler.toml to the repository that will hold release assets. By default this is the existing portfolio repository; font binaries are stored only as Release Assets and do not change the website branch or gallery files.
 
 ## Deploy
-1. Create a Cloudflare account and enable R2.
-2. Create an R2 bucket named font-library-a. Optional: create font-library-b and font-library-c and uncomment their bindings in wrangler.toml.
-3. Create a D1 database named font-library-db.
-4. Replace REPLACE_WITH_D1_DATABASE_ID in wrangler.toml with the database ID from Cloudflare.
-5. Install Wrangler locally, then run:
-   - npx wrangler d1 execute font-library-db --remote --file=./schema.sql
-   - npx wrangler secret put TELEGRAM_BOT_TOKEN
-   - npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
-   - npx wrangler secret put ADMIN_TELEGRAM_ID
-   - npx wrangler deploy
-6. Create a Telegram bot with @BotFather; store its token as TELEGRAM_BOT_TOKEN.
-7. Set ADMIN_TELEGRAM_ID to your numeric Telegram user ID.
-8. Generate a random webhook secret (32+ characters; letters, digits, underscore and hyphen) and store it as TELEGRAM_WEBHOOK_SECRET.
-9. Set Telegram webhook:
-   https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook?url=https://<WORKER_SUBDOMAIN>.workers.dev/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>
-10. Test /health, then send /start and a font file to your bot.
+1. Keep the existing D1 database and schema.
+2. Install Wrangler locally and authenticate with Cloudflare.
+3. Set secrets with `npx wrangler secret put GITHUB_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, and `ADMIN_TELEGRAM_ID`.
+4. Run `npx wrangler deploy`.
+5. Set Telegram webhook to `https://<WORKER_SUBDOMAIN>.workers.dev/telegram/webhook` with the configured secret token.
+6. Set `window.FONT_LIBRARY_API` in config.js to the deployed Worker URL.
 
-## Site connection
-The site already loads config.js, client.js and site-integration.js safely. After deployment, edit font-library/config.js and set window.FONT_LIBRARY_API to your Worker URL. Until that value is set, the integration remains inactive. Once configured, the typography selector fetches metadata as the user searches and downloads a font file only when selected.
-
-Do not put Telegram tokens, Cloudflare API tokens, or R2 credentials in index.html or browser JavaScript.
-
-## Safety and limitations
-- The bot is admin-only by Telegram numeric user ID.
-- Each uploaded file is capped at 20 MB.
-- The worker verifies common font signatures but does not parse embedded family metadata or run malware scanning. Telegram caption is used as display family; otherwise file name is used.
-- Do not remove the existing fonts/ files in the GitHub repository; this service is separate.
-- Automatic eviction permanently deletes the selected font from the active R2 library. Add an archive bucket only if its storage is budgeted separately.
-- CORS is restricted to https://yasin-1385.github.io. If the site domain changes, update Access-Control-Allow-Origin in worker.js.
-- R2 free storage is account-wide; multiple buckets do not grant extra free storage.
+## Important limits and safety
+- GitHub repository Releases are used for binary storage; no R2 is bound or accessed.
+- GitHub API rate limits and repository storage/abuse limits still apply. This is not unlimited storage and the logical 9.5 GB cap is only an application cap, not a GitHub free-tier guarantee.
+- The current bot is admin-only. Public uploads are not enabled.
+- The worker verifies common font signatures but does not parse embedded family metadata or scan for malware.
+- Automatic eviction permanently deletes the selected release asset.
+- Do not put GitHub or Telegram tokens in browser JavaScript or the public site.
