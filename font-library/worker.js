@@ -2,7 +2,7 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const DEFAULT_STORAGE_LIMIT = 9_500_000_000;
 const ALLOWED_EXTENSIONS = new Set(["ttf", "otf", "woff", "woff2"]);
 const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://yasin-1385.github.io",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Max-Age": "86400"
