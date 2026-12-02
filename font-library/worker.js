@@ -3,7 +3,7 @@ const DEFAULT_STORAGE_LIMIT = 9_500_000_000;
 const ALLOWED_EXTENSIONS = new Set(["ttf", "otf", "woff", "woff2"]);
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Max-Age": "86400"
 };
@@ -136,15 +136,19 @@ async function handleApi(request, env, url) {
     const limit = Number(env.STORAGE_LIMIT_BYTES || DEFAULT_STORAGE_LIMIT);
     return json({ used: Number(row.used || 0), limit, count: Number(row.count || 0), free: Math.max(0, limit - Number(row.used || 0)) });
   }
-  const match = url.pathname.match(/^\/api\/font\/([a-f0-9-]+)$/i);
-  if (request.method === "GET" && match) {
+  const match = url.pathname.match(/^\/api\/font\/([a-f0-9-]+)(?:\/use)?$/i);
+  if (request.method === "POST" && match && url.pathname.endsWith("/use")) {
+    const result = await env.DB.prepare("UPDATE fonts SET use_count = use_count + 1, last_used_at = datetime('now') WHERE id = ?").bind(match[1]).run();
+    if (!result.meta || result.meta.changes === 0) return json({ error: "Font not found" }, 404);
+    return json({ ok: true });
+  }
+  if (request.method === "GET" && match && !url.pathname.endsWith("/use")) {
     const font = await env.DB.prepare("SELECT * FROM fonts WHERE id = ?").bind(match[1]).first();
     if (!font) return json({ error: "Font not found" }, 404);
     const binding = buckets(env).find((item) => item[0] === font.bucket_key);
     if (!binding) return json({ error: "Storage unavailable" }, 503);
     const object = await binding[1].get(font.object_key);
     if (!object) return json({ error: "Font file missing" }, 404);
-    await env.DB.prepare("UPDATE fonts SET use_count = use_count + 1, last_used_at = datetime('now') WHERE id = ?").bind(font.id).run();
     const headers = new Headers(CORS_HEADERS);
     headers.set("Content-Type", object.httpMetadata && object.httpMetadata.contentType || "application/octet-stream");
     headers.set("Cache-Control", "public, max-age=86400");
