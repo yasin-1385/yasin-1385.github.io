@@ -2812,8 +2812,11 @@ function setPortfolioImage(img, source){
       img.removeAttribute("src");
     }
   };
-  img.loading="eager";
+  // Load portfolio artwork only when it approaches the viewport.
+  // Eager-loading every image in a category can saturate mobile bandwidth.
+  img.loading="lazy";
   img.decoding="async";
+  img.fetchPriority="low";
   img.src="/"+file;
 }
 
@@ -3970,9 +3973,13 @@ body>.category-gallery-toolbar .category-back{
 (()=>{
  const preloader=document.getElementById("sitePreloader");
  const hideLoader=()=>{if(preloader)preloader.classList.add("is-hidden");};
- if(document.readyState==="complete") hideLoader();
- else window.addEventListener("load",hideLoader,{once:true});
- window.setTimeout(hideLoader,4500);
+ // Reveal the page after its HTML is ready, not after every image has downloaded.
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(hideLoader),{once:true});
+ }else{
+  requestAnimationFrame(hideLoader);
+ }
+ window.setTimeout(hideLoader,1400);
 
  const targets=[
   ".section-heading",
