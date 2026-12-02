@@ -33,7 +33,7 @@ Cloudflare R2's free allowance is 10 GB-month per Cloudflare account, not 10 GB 
 10. Test /health, then send /start and a font file to your bot.
 
 ## Site connection
-After deployment, set window.FONT_LIBRARY_API to your Worker URL and load client.js from this folder. The client adapter fetches metadata first and font bytes only when a font is selected. Integrate its search results into the typography selector only after the Worker URL is known.
+The site already loads config.js, client.js and site-integration.js safely. After deployment, edit font-library/config.js and set window.FONT_LIBRARY_API to your Worker URL. Until that value is set, the integration remains inactive. Once configured, the typography selector fetches metadata as the user searches and downloads a font file only when selected.
 
 Do not put Telegram tokens, Cloudflare API tokens, or R2 credentials in index.html or browser JavaScript.
 
@@ -43,5 +43,5 @@ Do not put Telegram tokens, Cloudflare API tokens, or R2 credentials in index.ht
 - The worker verifies common font signatures but does not parse embedded family metadata or run malware scanning. Telegram caption is used as display family; otherwise file name is used.
 - Do not remove the existing fonts/ files in the GitHub repository; this service is separate.
 - Automatic eviction permanently deletes the selected font from the active R2 library. Add an archive bucket only if its storage is budgeted separately.
-- Before production, replace wildcard CORS in worker.js with the exact portfolio origin.
+- CORS is restricted to https://yasin-1385.github.io. If the site domain changes, update Access-Control-Allow-Origin in worker.js.
 - R2 free storage is account-wide; multiple buckets do not grant extra free storage.
