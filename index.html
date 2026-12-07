@@ -2475,6 +2475,34 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
 </style>
 
 
+
+<style id="order-request-styles">
+.nav .order-open-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid rgba(244,197,66,.8);color:#f4c542;letter-spacing:1px;cursor:pointer;background:rgba(244,197,66,.08);font:inherit}
+.nav .order-open-link:hover{background:#f4c542;color:#101d35}
+#orderRequest{position:fixed;inset:0;z-index:10000;display:none;overflow-y:auto;background:rgba(5,10,19,.94);backdrop-filter:blur(18px);padding:28px 16px 50px;color:#f4f1e8}
+#orderRequest.is-open{display:block}
+.order-shell{width:min(900px,100%);margin:0 auto}
+.order-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:32px}
+.order-back,.order-close{border:1px solid #ffffff35;background:#ffffff0b;color:#f4f1e8;padding:11px 16px;cursor:pointer;font:inherit}
+.order-kicker{color:#f4c542;font-size:10px;letter-spacing:3px}
+.order-title{font-size:clamp(34px,7vw,65px);line-height:1.2;letter-spacing:-.05em;margin:12px 0}
+.order-intro{color:#aab5c7;font-size:13px;line-height:2;margin-bottom:28px}
+.order-section-title{font-size:17px;margin:26px 0 14px}
+.order-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.order-item{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #ffffff22;background:#ffffff08;min-width:0}
+.order-item:has(input[type=checkbox]:checked){border-color:#f4c542;background:#f4c54212}
+.order-item input[type=checkbox]{accent-color:#f4c542;width:17px;height:17px;flex:0 0 auto}
+.order-item-name{flex:1;font-size:13px}
+.order-item input[type=number]{width:62px;padding:8px 5px;background:#0d1729;color:#fff;border:1px solid #ffffff30;text-align:center;font:inherit}
+.order-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order-fields label{display:flex;flex-direction:column;gap:8px;color:#b9c5d6;font-size:11px}
+.order-fields input,.order-fields textarea{width:100%;padding:13px;background:#ffffff0b;border:1px solid #ffffff2a;color:#fff;font:inherit;outline:none}
+.order-fields textarea{min-height:100px;resize:vertical;grid-column:1/-1}
+.order-submit{display:flex;align-items:center;justify-content:center;width:100%;margin-top:22px;padding:17px;background:#f4c542;color:#101d35;border:0;font:inherit;font-weight:800;cursor:pointer}
+.order-submit:hover{background:#ffda69}
+.order-note{font-size:10px;color:#91a0b5;text-align:center;line-height:1.9;margin-top:12px}
+@media(max-width:650px){.order-items{grid-template-columns:1fr}.order-fields{grid-template-columns:1fr}.order-fields textarea{grid-column:auto}.nav{gap:12px}.nav .order-open-link{padding:9px 10px;font-size:9px}.order-top{margin-bottom:22px}}
+</style>
 </head>
 
 
@@ -2520,6 +2548,7 @@ html::-webkit-scrollbar-thumb:hover{background:#c4dcf7}
 
   <nav class="nav">
     <a href="#works">آثار</a>
+    <button class="order-open-link" type="button" data-open-order>ثبت سفارش ↗</button>
     <a href="#about">درباره من</a>
     <a class="contact-link" href="#contact">ارتباط ↗</a>
   </nav>
@@ -4008,6 +4037,72 @@ body>.category-gallery-toolbar .category-back{
   });
  },{threshold:.12,rootMargin:"0px 0px -35px 0px"});
  elements.forEach(el=>observer.observe(el));
+})();
+</script>
+
+<section id="orderRequest" aria-hidden="true" aria-labelledby="orderTitle">
+ <div class="order-shell">
+  <div class="order-top">
+   <span class="order-kicker">YASIN MORADI / ORDER</span>
+   <button class="order-close" type="button" data-close-order aria-label="بستن">✕ بستن</button>
+  </div>
+  <h2 class="order-title" id="orderTitle">ثبت <span style="color:#f4c542">سفارش.</span></h2>
+  <p class="order-intro">خدمات موردنظرت رو انتخاب کن، تعداد هرکدوم رو مشخص کن و در صورت نیاز توضیحاتت رو بنویس. جزئیات سفارش در تلگرام برات آماده می‌شه.</p>
+  <form id="orderForm">
+   <h3 class="order-section-title">۱. چه چیزی می‌خوای طراحی بشه؟</h3>
+   <div class="order-items">
+    <label class="order-item"><input type="checkbox" name="service" value="تراکت"><span class="order-item-name">تراکت</span><input type="number" min="1" max="999" value="1" aria-label="تعداد تراکت"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="کاور اینستاگرام"><span class="order-item-name">کاور اینستاگرام</span><input type="number" min="1" max="999" value="1" aria-label="تعداد کاور اینستاگرام"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="کاور پست"><span class="order-item-name">کاور پست</span><input type="number" min="1" max="999" value="1" aria-label="تعداد کاور پست"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="استوری"><span class="order-item-name">استوری</span><input type="number" min="1" max="999" value="1" aria-label="تعداد استوری"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="پست اسلایدی"><span class="order-item-name">پست اسلایدی</span><input type="number" min="1" max="999" value="1" aria-label="تعداد پست اسلایدی"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="بنر تبلیغاتی"><span class="order-item-name">بنر تبلیغاتی</span><input type="number" min="1" max="999" value="1" aria-label="تعداد بنر تبلیغاتی"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="پوستر"><span class="order-item-name">پوستر</span><input type="number" min="1" max="999" value="1" aria-label="تعداد پوستر"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="کارت ویزیت"><span class="order-item-name">کارت ویزیت</span><input type="number" min="1" max="999" value="1" aria-label="تعداد کارت ویزیت"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="لوگو"><span class="order-item-name">لوگو</span><input type="number" min="1" max="999" value="1" aria-label="تعداد لوگو"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="منو"><span class="order-item-name">منو</span><input type="number" min="1" max="999" value="1" aria-label="تعداد منو"></label>
+    <label class="order-item"><input type="checkbox" name="service" value="سایر موارد"><span class="order-item-name">سایر موارد</span><input type="number" min="1" max="999" value="1" aria-label="تعداد سایر موارد"></label>
+   </div>
+   <h3 class="order-section-title">۲. اطلاعات تکمیلی (اختیاری)</h3>
+   <div class="order-fields">
+    <label>نام شما<input id="orderCustomerName" type="text" maxlength="70" placeholder="نام یا نام کسب‌وکار"></label>
+    <label>زمان تحویل مدنظر<input id="orderDeadline" type="text" maxlength="80" placeholder="مثلاً تا آخر هفته"></label>
+    <label style="grid-column:1/-1">توضیحات سفارش<textarea id="orderDetails" maxlength="1000" placeholder="اگر توضیح، ابعاد، سبک یا جزئیات خاصی داری بنویس..."></textarea></label>
+   </div>
+   <button class="order-submit" type="submit">ادامه و ارسال سفارش در تلگرام ↗</button>
+   <p class="order-note">با زدن این دکمه، تلگرام باز می‌شه و متن سفارش داخل کادر پیام قرار می‌گیره. برای ارسال نهایی، خودت دکمه ارسال تلگرام رو بزن.</p>
+  </form>
+ </div>
+</section>
+<script id="order-request-controller">
+(()=>{
+ const panel=document.getElementById("orderRequest"),form=document.getElementById("orderForm");
+ if(!panel||!form)return;
+ const open=()=>{panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";};
+ const close=()=>{panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");document.body.style.overflow="";};
+ document.querySelectorAll("[data-open-order]").forEach(b=>b.addEventListener("click",open));
+ panel.querySelectorAll("[data-close-order]").forEach(b=>b.addEventListener("click",close));
+ panel.addEventListener("click",e=>{if(e.target===panel)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("is-open"))close();});
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const selected=[...form.querySelectorAll('input[name="service"]:checked')];
+  if(!selected.length){alert("حداقل یک نوع طراحی رو انتخاب کن.");return;}
+  const lines=selected.map(box=>{
+   const qty=box.parentElement.querySelector('input[type="number"]').value;
+   return "• "+box.value+" — تعداد: "+qty;
+  });
+  const name=document.getElementById("orderCustomerName").value.trim();
+  const deadline=document.getElementById("orderDeadline").value.trim();
+  const details=document.getElementById("orderDetails").value.trim();
+  let message="سلام، از طریق سایتت می‌خوام سفارش طراحی ثبت کنم.\n\nنوع سفارش:\n"+lines.join("\n");
+  if(name)message+="\n\nنام: "+name;
+  if(deadline)message+="\nزمان تحویل مدنظر: "+deadline;
+  if(details)message+="\n\nتوضیحات: "+details;
+  message+="\n\nممنون.";
+  const url="https://t.me/YYohoho?text="+encodeURIComponent(message);
+  window.open(url,"_blank","noopener,noreferrer");
+ });
 })();
 </script>
 </body>
