@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>پیش‌نمایش Cursor Reveal | Yasin Moradi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d19;--glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--blue:#b8d8ff;--muted:#aab8cc}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:#f4f7fc;font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(ellipse at 18% 15%,rgba(75,119,177,.24),transparent 34%),radial-gradient(ellipse at 85% 70%,rgba(111,157,196,.16),transparent 34%),var(--bg);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.1;background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%)}
+header{position:relative;z-index:2;width:min(1120px,90%);margin:22px auto 0;padding:13px 20px;border:1px solid var(--line);border-radius:18px;background:rgba(13,22,38,.58);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:800;letter-spacing:-1px;direction:ltr}.brand span{color:var(--blue)}
+.back{font-size:12px;color:#dcecff;text-decoration:none;border:1px solid #c3ddfa55;border-radius:99px;padding:9px 15px}
+main{width:min(1120px,90%);margin:0 auto;padding:72px 0 60px}
+.kicker{font-size:10px;letter-spacing:3px;color:var(--blue);direction:ltr;text-align:right}
+h1{font-size:clamp(36px,6vw,66px);line-height:1.2;letter-spacing:-2px;margin:12px 0 12px}
+h1 span{color:var(--blue)}
+.intro{color:var(--muted);font-size:14px;line-height:2;margin:0 0 30px;max-width:620px}
+.demo-shell{border:1px solid var(--line);border-radius:26px;padding:18px;background:linear-gradient(140deg,rgba(255,255,255,.105),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 #ffffff20,0 25px 80px #0005;backdrop-filter:blur(20px)}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 4px 16px;color:#aabbd0;font-size:10px;letter-spacing:1px}
+.demo-top strong{color:#eaf3ff;font-size:11px;letter-spacing:0}
+.reveal-stage{--x:-500px;--y:-500px;position:relative;isolation:isolate;overflow:hidden;width:100%;height:min(68vw,620px);min-height:390px;border-radius:17px;background:radial-gradient(ellipse at 50% 40%,#1d2c43,#0a1220 70%);display:grid;place-items:center;cursor:crosshair;touch-action:pan-y}
+.reveal-stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 35%,rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08);border-radius:17px}
+.layer{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+.layer img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 35px rgba(0,0,0,.38));user-select:none;-webkit-user-drag:none}
+.bottom-layer img{filter:drop-shadow(0 20px 35px rgba(0,0,0,.38)) saturate(1.12) brightness(1.12)}
+.top-layer{z-index:2;mask-image:radial-gradient(circle 158px at var(--x) var(--y),transparent 0 112px,rgba(0,0,0,.18) 128px,#000 158px);-webkit-mask-image:radial-gradient(circle 158px at var(--x) var(--y),transparent 0 112px,rgba(0,0,0,.18) 128px,#000 158px);mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
+.top-layer img{filter:drop-shadow(0 20px 35px rgba(0,0,0,.38)) brightness(.68) saturate(.7)}
+.cursor-ring{position:absolute;z-index:4;left:var(--x);top:var(--y);width:225px;height:225px;border:1px solid rgba(231,244,255,.82);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 35px rgba(180,216,255,.12),inset 0 0 28px rgba(180,216,255,.06);opacity:0;transition:opacity .2s}
+.reveal-stage.is-active .cursor-ring{opacity:1}
+.cursor-ring:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#eaf5ff;transform:translate(-50%,-50%);box-shadow:0 0 12px #fff}
+.layer-tag{position:absolute;z-index:5;bottom:18px;padding:8px 12px;border:1px solid #ffffff25;border-radius:99px;background:#08111dcc;color:#e3efff;font-size:9px;letter-spacing:1px;backdrop-filter:blur(10px)}
+.layer-tag.top{right:18px}.layer-tag.bottom{left:18px}
+.hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 5px 2px;color:var(--muted);font-size:11px}
+.hint b{color:#e5f1ff;font-weight:600}
+.note{margin-top:22px;color:#8192a9;font-size:10px;line-height:1.9}
+@media(max-width:650px){header{width:92%;margin-top:12px;padding:11px 14px}.brand{font-size:16px}main{width:92%;padding:55px 0 40px}.intro{font-size:12px}.demo-shell{padding:9px;border-radius:20px}.demo-top{padding:4px 4px 12px}.reveal-stage{height:118vw;min-height:380px;max-height:560px;border-radius:13px}.layer{padding:8px}.top-layer{mask-image:radial-gradient(circle 122px at var(--x) var(--y),transparent 0 82px,rgba(0,0,0,.18) 98px,#000 122px);-webkit-mask-image:radial-gradient(circle 122px at var(--x) var(--y),transparent 0 82px,rgba(0,0,0,.18) 98px,#000 122px)}.cursor-ring{width:175px;height:175px}.layer-tag{font-size:8px;bottom:12px}.layer-tag.top{right:12px}.layer-tag.bottom{left:12px}.hint{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">YASIN<span>.</span></div><a class="back" href="https://yasin-1385.github.io/">بازگشت به پورتفولیو ↗</a></header>
+<main>
+<div class="kicker">INTERACTIVE EFFECT / PREVIEW ONLY</div>
+<h1>Cursor <span>Reveal</span></h1>
+<p class="intro">موس را روی تصویر حرکت بده؛ لایه‌ی تیره‌ی رویی کنار می‌رود و طرح زیرین از داخل محدوده‌ی نشانگر دیده می‌شود. در موبایل، انگشتت را روی تصویر حرکت بده.</p>
+<section class="demo-shell" aria-label="پیش‌نمایش افکت آشکارسازی تصویر با نشانگر">
+ <div class="demo-top"><strong>IMAGE REVEAL / LIVE DEMO</strong><span>MOVE YOUR CURSOR</span></div>
+ <div class="reveal-stage" id="revealStage">
+  <div class="layer bottom-layer"><img src="/کاور%20ریلز/کاور%20ریلز%20معرفی%20خدمات%20و%20محصولات%20برند.webp" alt="لایه زیرین"></div>
+  <div class="layer top-layer"><img src="/کاور%20ریلز/کاور%20ریلز%20معرفی%20کفش%20نیوبالانس.webp" alt="لایه رویی"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <span class="layer-tag top">TOP LAYER / پوشش رویی</span>
+  <span class="layer-tag bottom">BASE LAYER / تصویر زیرین</span>
+ </div>
+ <div class="hint"><span>با حرکت نشانگر، تصویر زیرین آشکار می‌شود.</span><b>مناسب دسکتاپ و موبایل</b></div>
+</section>
+<p class="note">این فقط صفحه‌ی آزمایشی است. صفحه‌ی اصلی پورتفولیو و فایل‌های فعلی آن تغییری نکرده‌اند. افکت در صورت تأیید، جداگانه روی بخش انتخابی سایت پیاده‌سازی می‌شود.</p>
+</main>
+<script>
+(()=>{const stage=document.getElementById("revealStage");if(!stage)return;
+const move=e=>{const r=stage.getBoundingClientRect();const x=e.clientX-r.left;const y=e.clientY-r.top;stage.style.setProperty("--x",x+"px");stage.style.setProperty("--y",y+"px");stage.classList.add("is-active")};
+const leave=()=>{stage.style.setProperty("--x","-500px");stage.style.setProperty("--y","-500px");stage.classList.remove("is-active")};
+stage.addEventListener("pointermove",move,{passive:true});stage.addEventListener("pointerleave",leave,{passive:true});stage.addEventListener("pointerdown",move,{passive:true});
+})();
+</script>
+</body>
+</html>
