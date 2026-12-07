@@ -4095,11 +4095,11 @@ body>.category-gallery-toolbar .category-back{
   const name=document.getElementById("orderCustomerName").value.trim();
   const deadline=document.getElementById("orderDeadline").value.trim();
   const details=document.getElementById("orderDetails").value.trim();
-  let message="سلام، از طریق سایتت می‌خوام سفارش طراحی ثبت کنم.\n\nنوع سفارش:\n"+lines.join("\n");
-  if(name)message+="\n\nنام: "+name;
-  if(deadline)message+="\nزمان تحویل مدنظر: "+deadline;
-  if(details)message+="\n\nتوضیحات: "+details;
-  message+="\n\nممنون.";
+  let message="سلام یاسین.\n\nیک درخواست طراحی جدید از طریق پورتفولیوت دارم.\n\n━━━━━━━\nاطلاعات پروژه\nنوع سفارش:\n"+lines.join("\n");
+  if(name)message+="\nنام سفارش‌دهنده: "+name;
+  if(deadline)message+="\nزمان موردنظر: "+deadline;
+  if(details)message+="\n\nشرح درخواست\n"+details;
+  message+="\n━━━━━━━\n\nلطفاً درخواست رو بررسی کن تا درباره جزئیات، هزینه و زمان اجرا صحبت کنیم.";
   const url="https://t.me/YYohoho?text="+encodeURIComponent(message);
   window.open(url,"_blank","noopener,noreferrer");
  });
