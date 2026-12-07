@@ -34,7 +34,7 @@ h1 span{color:var(--blue)}
 .top-layer img{filter:drop-shadow(0 20px 35px rgba(0,0,0,.38)) brightness(.68) saturate(.7)}
 .cursor-ring{position:absolute;z-index:4;left:var(--x);top:var(--y);width:225px;height:225px;border:1px solid rgba(231,244,255,.82);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 35px rgba(180,216,255,.12),inset 0 0 28px rgba(180,216,255,.06);opacity:0;transition:opacity .7s,width .7s ease,height .7s ease}
 .reveal-stage.is-active .cursor-ring{opacity:1}
-.reveal-stage.is-returning .reveal-radius{opacity:0}
+.reveal-stage.is-returning{--reveal-radius:0px}
 .reveal-stage.is-returning .cursor-ring{width:0;height:0;opacity:0}
 .cursor-ring:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#eaf5ff;transform:translate(-50%,-50%);box-shadow:0 0 12px #fff}
 .layer-tag{position:absolute;z-index:5;bottom:18px;padding:8px 12px;border:1px solid #ffffff25;border-radius:99px;background:#08111dcc;color:#e3efff;font-size:9px;letter-spacing:1px;backdrop-filter:blur(10px)}
